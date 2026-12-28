@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تەنتوونی بازیان - سیستەمی حیسابات</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --text-soft: #6b7280;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --amber-dark: #b45309;
+      --emerald: #059669;
+      --emerald-light: #d1fae5;
+      --emerald-dark: #047857;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 12px rgba(17, 24, 39, 0.06);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      direction: rtl;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .header-title p {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 2px;
+    }
+
+    .date-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .date-box label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .date-box input[type="date"] {
+      background: #ffffff;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 0.68rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .kpi-revenue .kpi-value { color: var(--emerald); }
+    .kpi-expense .kpi-value { color: var(--red); }
+    .kpi-profit.positive .kpi-value { color: var(--emerald-dark); }
+    .kpi-profit.negative .kpi-value { color: var(--red); }
+
+    .period-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .period-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .period-pill-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--amber-dark);
+    }
+
+    .period-pill-stats {
+      font-size: 0.8rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Section Card Wrapper */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-header p {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #ffffff;
+    }
+
+    .btn-amber:hover {
+      background: var(--amber-dark);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover {
+      background: var(--emerald-dark);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger-soft {
+      background: var(--red-light);
+      color: var(--red);
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+    }
+
+    .btn-block {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1rem;
+    }
+
+    /* Expense Cards Grid */
+    .expenses-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .expenses-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 840px) {
+      .expenses-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .expense-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .expense-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .expense-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .expense-unit-select {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+
+    .expense-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15);
+    }
+
+    .unit-badge {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 27px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .unit-badge.empty {
+      background: #e5e7eb;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    /* Sales & Revenue Section */
+    .wraps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .calc-preview {
+      background: var(--emerald-light);
+      border: 1px solid #a7f3d0;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .calc-preview-text {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--emerald-dark);
+    }
+
+    .revenue-highlight input {
+      border: 2px solid var(--emerald) !important;
+      font-size: 1.1rem !important;
+      font-weight: 800;
+      color: var(--emerald-dark) !important;
+      background: #f0fdf4 !important;
+    }
+
+    .rent-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin: 12px 0;
+      cursor: pointer;
+    }
+
+    .rent-toggle span {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .rent-toggle input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    /* Modal (Hidden by default!) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 400px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: var(--bg);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--amber-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Records List */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .record-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .record-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .record-date {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .record-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .record-stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .record-stat-box .lbl {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-soft);
+    }
+
+    .record-stat-box .val {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .record-stat-box .val.rev { color: var(--emerald); }
+    .record-stat-box .val.exp { color: var(--red); }
+    .record-stat-box .val.net-pos { color: var(--emerald-dark); }
+    .record-stat-box .val.net-neg { color: var(--red); }
+
+    .record-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      padding: 20px 10px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+    }
+
+    /* Simple Pure CSS Bar Chart */
+    .chart-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 10px;
+      font-size: 0.72rem;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .chart-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .chart-row-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill-rev {
+      height: 100%;
+      background: var(--emerald);
+      border-radius: 99px;
+    }
+
+    .bar-fill-exp {
+      height: 100%;
+      background: var(--red);
+      border-radius: 99px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 2000;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .toast.success { background: var(--emerald-dark); }
+    .toast.error { background: var(--red); }
+
+    @media (max-width: 480px) {
+      .kpi-value { font-size: 0.86rem; }
+      .kpi-label { font-size: 0.68rem; }
+      .header-title h1 { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. Header -->
+    <header class="header">
+      <div class="header-title">
+        <h1>تەنتوونی بازیان - سیستەمی حیسابات</h1>
+        <p>جیاکردنەوەی داهات، خەرجی و قازانجی ڕۆژانە، مانگانە و ساڵانە</p>
+      </div>
+      <div class="date-box">
+        <label for="entry-date">بەروار:</label>
+        <input type="date" id="entry-date" />
+      </div>
+    </header>
+
+    <!-- 2. Top KPI Summary Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card kpi-revenue">
+        <div class="kpi-label">کۆی داهاتی ڕۆژەکە</div>
+        <div class="kpi-value" id="kpi-revenue">0 دینار</div>
+        <div class="kpi-sub" id="kpi-wraps-sub">0 لەفە</div>
+      </div>
+      <div class="kpi-card kpi-expense">
+        <div class="kpi-label">کۆی خەرجیی ڕۆژەکە</div>
+        <div class="kpi-value" id="kpi-expenses">0 دینار</div>
+        <div class="kpi-sub" id="kpi-rent-sub">بێ کرێ</div>
+      </div>
+      <div class="kpi-card kpi-profit positive" id="kpi-profit-card">
+        <div class="kpi-label">قازانجی پوختی ڕۆژەکە</div>
+        <div class="kpi-value" id="kpi-profit">0 دینار</div>
+        <div class="kpi-sub" id="kpi-margin-sub">0%</div>
+      </div>
+    </section>
+
+    <section class="period-strip">
+      <div class="period-pill">
+        <span class="period-pill-title">داهات و قازانجی ئەم مانگە (<span id="month-label"></span>)</span>
+        <span class="period-pill-stats" id="month-summary">داهات: 0 | قازانج: 0</span>
+      </div>
+      <div class="period-pill">
+        <span class="period-pill-title">داهات و قازانجی ئەمساڵ (<span id="year-label"></span>)</span>
+        <span class="period-pill-stats" id="year-summary">داهات: 0 | قازانج: 0</span>
+      </div>
+    </section>
+
+    <!-- 3. Expense Cards Section -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>بەشی خەرجییەکان</h2>
+          <p>نرخی کڕین و بڕ (کیلۆ، گرام، دانە، دەسک...) بۆ هەر ئایتمێک بنووسە</p>
+        </div>
+        <button type="button" class="btn btn-amber" id="btn-open-modal">+ زیادکردنی ئایتمی نوێ</button>
+      </div>
+      <div class="expenses-grid" id="expenses-grid"></div>
+    </section>
+
+    <!-- 4. Sales / Revenue Section -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>بەشی داهاتی ڕۆژەکە</h2>
+          <p>دەتوانیت بە حیسابکەری لەفەکان یان بە نووسینی ڕاستەوخۆی پارەی ناو سندووقەکە داهات دیاری بکەیت</p>
+        </div>
+      </div>
+
+      <div class="wraps-grid">
+        <div class="field">
+          <label for="chicken-small">مریشکی بچووک (1,000 دینار)</label>
+          <input type="number" id="chicken-small" min="0" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="chicken-large">مریشکی گەورە (1,500 دینار)</label>
+          <input type="number" id="chicken-large" min="0" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="meat-small">گۆشتی بچووک (1,750 دینار)</label>
+          <input type="number" id="meat-small" min="0" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="meat-large">گۆشتی گەورە (2,500 دینار)</label>
+          <input type="number" id="meat-large" min="0" inputmode="numeric" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="calc-preview">
+        <span class="calc-preview-text" id="wraps-calc-total">کۆی حیسابی لەفەکان: 0 دینار (0 لەفە)</span>
+        <button type="button" class="btn btn-emerald" style="padding:7px 12px;font-size:0.8rem;" id="btn-apply-wraps">بیکە بە داهاتی ئەمڕۆ</button>
+      </div>
+
+      <div class="field revenue-highlight">
+        <label for="daily-revenue">کۆی داهاتی ئەمڕۆ (دینار)</label>
+        <input type="number" id="daily-revenue" min="0" step="250" inputmode="numeric" placeholder="بۆ نموونە: 200000" />
+      </div>
+
+      <div class="wraps-grid">
+        <div class="field">
+          <label for="wraps-small">ژمارەی لەفەی بچووک</label>
+          <input type="number" id="wraps-small" min="0" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="wraps-large">ژمارەی لەفەی گەورە</label>
+          <input type="number" id="wraps-large" min="0" inputmode="numeric" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="field revenue-highlight">
+        <label for="daily-revenue">کۆی داهاتی ئەمڕۆ (دینار)</label>
+        <input type="number" id="daily-revenue" min="0" step="500" inputmode="numeric" placeholder="بۆ نموونە: 200000" />
+      </div>
+
+      <label class="rent-toggle" for="deduct-rent">
+        <span>لێدانی پشکی کرێی ڕۆژانە (3,333 دینار بۆ کرێی 100,000 مانگانە)</span>
+        <input type="checkbox" id="deduct-rent" />
+      </label>
+
+      <div class="field" style="margin-bottom: 14px;">
+        <label for="day-notes">تێبینی ڕۆژ</label>
+        <textarea id="day-notes" rows="2" placeholder="بۆ نموونە: ڕۆژی یەکەم، تەماتە و کەرەوز باش بوون..."></textarea>
+      </div>
+
+      <button type="button" class="btn btn-emerald btn-block" id="btn-save-day">پاشەکەوتکردنی ئەمڕۆ</button>
+    </section>
+
+    <!-- 5. History & Reports Section -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>تۆمار و ڕاپۆرتەکان</h2>
+          <p>بینینی داهات، خەرجی و قازانج بە پێی ڕۆژ، مانگ و ساڵ</p>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="daily">ڕۆژانە</button>
+        <button type="button" class="tab-btn" data-tab="monthly">مانگانە</button>
+        <button type="button" class="tab-btn" data-tab="yearly">ساڵانە</button>
+      </div>
+
+      <div id="chart-container"></div>
+      <div class="record-list" id="records-list"></div>
+    </section>
+  </div>
+
+  <!-- Hidden-by-default Modal for Adding Custom Item -->
+  <div class="modal-overlay" id="add-item-modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>زیادکردنی ئایتمی نوێ</h3>
+        <button type="button" class="modal-close" id="btn-close-modal" aria-label="داخستن">×</button>
+      </div>
+      <div class="field" style="margin-bottom: 10px;">
+        <label for="new-item-name">ناوی ئایتم (بۆ نموونە: غاز، لیمۆ، کلێنس)</label>
+        <input type="text" id="new-item-name" placeholder="ناوی ئایتمەکە بنووسە" />
+      </div>
+      <div class="field">
+        <label for="new-item-unit">یەکەی بنەڕەتی</label>
+        <select id="new-item-unit">
+          <option value="کیلۆ">کیلۆ</option>
+          <option value="گرام">گرام</option>
+          <option value="دانە">دانە</option>
+          <option value="دەبە">دەبە</option>
+          <option value="دەسک">دەسک</option>
+          <option value="لیتر">لیتر</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-amber" id="btn-confirm-add-item">زیادکردن</button>
+        <button type="button" class="btn btn-outline" id="btn-cancel-modal">پاشگەزبوونەوە</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const RECORDS_KEY = 'tantuni_bazian_records_v2';
+      const CUSTOM_ITEMS_KEY = 'tantuni_bazian_custom_items_v2';
+      const DAILY_RENT_SHARE = 3333;
+      const UNITS = ['کیلۆ', 'گرام', 'دانە', 'دەبە', 'دەسک', 'پاکەت'];
+      const WRAP_PRICES = {
+        chickenSmall: 1000,
+        chickenLarge: 1500,
+        meatSmall: 1750,
+        meatLarge: 2500
+      };
+
+
+      const DEFAULT_ITEMS = [
+        { id: 'meat', name: 'گۆشت', unit: 'کیلۆ', isCustom: false },
+        { id: 'chicken', name: 'مریشک', unit: 'کیلۆ', isCustom: false },
+        { id: 'sauce', name: 'ساس', unit: 'دانە', isCustom: false },
+        { id: 'tomato', name: 'تەماتە', unit: 'کیلۆ', isCustom: false },
+        { id: 'onion', name: 'پیاز', unit: 'کیلۆ', isCustom: false },
+        { id: 'parsley', name: 'کەرەوز', unit: 'دەسک', isCustom: false },
+        { id: 'pickle', name: 'ترش', unit: 'کیلۆ', isCustom: false },
+        { id: 'paprika', name: 'پاپریکا', unit: 'گرام', isCustom: false },
+        { id: 'bread', name: 'سەموون', unit: 'دانە', isCustom: false }
+      ];
+
+      let records = loadJSON(RECORDS_KEY, {});
+      let customItems = loadJSON(CUSTOM_ITEMS_KEY, []);
+      let activeTab = 'daily';
+      let currentState = createEmptyDay(getTodayISO());
+
+      function getTodayISO() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          showToast('هەڵە لە پاشەکەوتکردنی داتا', 'error');
+        }
+      }
+
+      function formatIQD(val) {
+        const n = Math.round(Number(val) || 0);
+        return n.toLocaleString('en-US') + ' دینار';
+      }
+
+      function formatNum(val) {
+        const n = Math.round(Number(val) || 0);
+        return n.toLocaleString('en-US');
+      }
+
+      function getAllItems() {
+        return DEFAULT_ITEMS.concat(customItems.map((i) => ({ ...i, isCustom: true })));
+      }
+
+      function createEmptyDay(dateStr) {
+        const expenses = {};
+        getAllItems().forEach((item) => {
+          expenses[item.id] = { price: '', qty: '', unit: item.unit };
+        });
+        return {
+          date: dateStr,
+          expenses,
+          chickenSmall: '',
+          chickenLarge: '',
+          meatSmall: '',
+          meatLarge: '',
+          revenue: '',
+          deductRent: false,
+          notes: ''
+        };
+      }
+
+      function loadDayIntoForm(dateStr) {
+        const saved = records[dateStr];
+        const fresh = createEmptyDay(dateStr);
+        if (saved) {
+          fresh.chickenSmall = saved.chickenSmall || saved.wrapsSmall || '';
+          fresh.chickenLarge = saved.chickenLarge || saved.wrapsLarge || '';
+          fresh.meatSmall = saved.meatSmall || '';
+          fresh.meatLarge = saved.meatLarge || '';
+          fresh.revenue = saved.revenue || '';
+          fresh.deductRent = Boolean(saved.deductRent);
+          fresh.notes = saved.notes || '';
+          if (saved.expenses) {
+            Object.keys(saved.expenses).forEach((id) => {
+              if (fresh.expenses[id]) {
+                fresh.expenses[id] = {
+                  price: saved.expenses[id].price || '',
+                  qty: saved.expenses[id].qty || '',
+                  unit: saved.expenses[id].unit || fresh.expenses[id].unit
+                };
+              }
+            });
+          }
+        }
+        currentState = fresh;
+        syncFormInputs();
+        renderExpenses();
+        updateWrapsCalc();
+        updateKPIs();
+      }
+
+      function syncFormInputs() {
+        document.getElementById('entry-date').value = currentState.date;
+        document.getElementById('chicken-small').value = currentState.chickenSmall;
+        document.getElementById('chicken-large').value = currentState.chickenLarge;
+        document.getElementById('meat-small').value = currentState.meatSmall;
+        document.getElementById('meat-large').value = currentState.meatLarge;
+        document.getElementById('daily-revenue').value = currentState.revenue;
+        document.getElementById('deduct-rent').checked = currentState.deductRent;
+        document.getElementById('day-notes').value = currentState.notes;
+      }
+
+      function calcWrapsData(dayObj) {
+        const cs = Number(dayObj.chickenSmall) || 0;
+        const cl = Number(dayObj.chickenLarge) || 0;
+        const ms = Number(dayObj.meatSmall) || 0;
+        const ml = Number(dayObj.meatLarge) || 0;
+        const count = cs + cl + ms + ml;
+        const total =
+          cs * WRAP_PRICES.chickenSmall +
+          cl * WRAP_PRICES.chickenLarge +
+          ms * WRAP_PRICES.meatSmall +
+          ml * WRAP_PRICES.meatLarge;
+        return { count, total };
+      }
+
+      function updateWrapsCalc() {
+        const { count, total } = calcWrapsData(currentState);
+        document.getElementById('wraps-calc-total').textContent =
+          `کۆی حیسابی لەفەکان: ${formatIQD(total)} (${count} لەفە)`;
+      }
+
+      function calcDayExpenses(dayObj) {
+        let sum = 0;
+        const exp = dayObj.expenses || {};
+        Object.keys(exp).forEach((id) => {
+          sum += Number(exp[id].price) || 0;
+        });
+        if (dayObj.deductRent) sum += DAILY_RENT_SHARE;
+        return sum;
+      }
+
+      function calcDayRevenue(dayObj) {
+        return Number(dayObj.revenue) || 0;
+      }
+
+      function showToast(msg, type = 'success') {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'toast show ' + type;
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.className = 'toast';
+        }, 2800);
+      }
+
+      function renderExpenses() {
+        const grid = document.getElementById('expenses-grid');
+        grid.innerHTML = '';
+
+        getAllItems().forEach((item) => {
+          if (!currentState.expenses[item.id]) {
+            currentState.expenses[item.id] = { price: '', qty: '', unit: item.unit };
+          }
+          const data = currentState.expenses[item.id];
+          const unitOptions = UNITS.map(
+            (u) => `<option value="${u}" ${u === data.unit ? 'selected' : ''}>${u}</option>`
+          ).join('');
+
+          const card = document.createElement('div');
+          card.className = 'expense-card';
+          card.innerHTML = `
+            <div class="expense-card-top">
+              <span class="expense-name">${item.name}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <select class="expense-unit-select" data-unit-id="${item.id}">${unitOptions}</select>
+                ${item.isCustom ? `<button type="button" class="btn btn-danger-soft" data-del-item="${item.id}" title="سڕینەوە">×</button>` : ''}
+              </div>
+            </div>
+            <div class="expense-inputs">
+              <div class="field">
+                <label>نرخی کڕین (دینار)</label>
+                <input type="number" min="0" step="any" inputmode="decimal" data-price-id="${item.id}" value="${data.price}" placeholder="0" />
+              </div>
+              <div class="field">
+                <label data-qty-label="${item.id}">چەند ${data.unit}</label>
+                <input type="number" min="0" step="any" inputmode="decimal" data-qty-id="${item.id}" value="${data.qty}" placeholder="0" />
+              </div>
+            </div>
+            <div class="unit-badge empty" data-badge-id="${item.id}">نرخی یەکە لێرە دەردەکەوێت</div>
+          `;
+          grid.appendChild(card);
+          updateCardBadge(item.id);
+        });
+
+        grid.querySelectorAll('[data-price-id]').forEach((input) => {
+          input.addEventListener('input', (e) => {
+            const id = e.target.dataset.priceId;
+            currentState.expenses[id].price = e.target.value;
+            updateCardBadge(id);
+            updateKPIs();
+          });
+        });
+
+        grid.querySelectorAll('[data-qty-id]').forEach((input) => {
+          input.addEventListener('input', (e) => {
+            const id = e.target.dataset.qtyId;
+            currentState.expenses[id].qty = e.target.value;
+            updateCardBadge(id);
+            updateKPIs();
+          });
+        });
+
+        grid.querySelectorAll('[data-unit-id]').forEach((select) => {
+          select.addEventListener('change', (e) => {
+            const id = e.target.dataset.unitId;
+            const newUnit = e.target.value;
+            currentState.expenses[id].unit = newUnit;
+            const lbl = grid.querySelector(`[data-qty-label="${id}"]`);
+            if (lbl) lbl.textContent = `چەند ${newUnit}`;
+            updateCardBadge(id);
+          });
+        });
+
+        grid.querySelectorAll('[data-del-item]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const id = e.target.dataset.delItem;
+            customItems = customItems.filter((i) => i.id !== id);
+            saveJSON(CUSTOM_ITEMS_KEY, customItems);
+            delete currentState.expenses[id];
+            renderExpenses();
+            updateKPIs();
+            showToast('ئایتمەکە سڕایەوە');
+          });
+        });
+      }
+
+      function updateCardBadge(id) {
+        const badge = document.querySelector(`[data-badge-id="${id}"]`);
+        if (!badge) return;
+        const data = currentState.expenses[id];
+        const price = Number(data.price) || 0;
+        const qty = Number(data.qty) || 0;
+        if (price > 0 && qty > 0) {
+          const perUnit = price / qty;
+          badge.className = 'unit-badge';
+          badge.textContent = `هەر ${data.unit}: ${formatNum(perUnit)} دینار`;
+        } else {
+          badge.className = 'unit-badge empty';
+          badge.textContent = 'نرخی یەکە لێرە دەردەکەوێت';
+        }
+      }
+
+      function updateKPIs() {
+        const rev = calcDayRevenue(currentState);
+        const exp = calcDayExpenses(currentState);
+        const profit = rev - exp;
+        const margin = rev > 0 ? Math.round((profit / rev) * 100) : 0;
+        const wrapsInfo = calcWrapsData(currentState);
+
+        document.getElementById('kpi-revenue').textContent = formatIQD(rev);
+        document.getElementById('kpi-wraps-sub').textContent = `${wrapsInfo.count} لەفە`;
+        document.getElementById('kpi-expenses').textContent = formatIQD(exp);
+        document.getElementById('kpi-rent-sub').textContent = currentState.deductRent ? 'بە کرێی ڕۆژانەوە' : 'بێ کرێ';
+        document.getElementById('kpi-profit').textContent = formatIQD(profit);
+        document.getElementById('kpi-margin-sub').textContent = `${margin}%`;
+
+        const profitCard = document.getElementById('kpi-profit-card');
+        profitCard.className = 'kpi-card kpi-profit ' + (profit >= 0 ? 'positive' : 'negative');
+
+        // Month & Year totals from saved records
+        const curYM = currentState.date.slice(0, 7);
+        const curY = currentState.date.slice(0, 4);
+        let mRev = 0, mExp = 0, yRev = 0, yExp = 0;
+
+        Object.keys(records).forEach((d) => {
+          const r = records[d];
+          const dr = calcDayRevenue(r);
+          const de = calcDayExpenses(r);
+          if (d.startsWith(curYM)) { mRev += dr; mExp += de; }
+          if (d.startsWith(curY)) { yRev += dr; yExp += de; }
+        });
+
+        document.getElementById('month-label').textContent = curYM;
+        document.getElementById('month-summary').textContent = `داهات: ${formatNum(mRev)} | قازانج: ${formatNum(mRev - mExp)}`;
+        document.getElementById('year-label').textContent = curY;
+        document.getElementById('year-summary').textContent = `داهات: ${formatNum(yRev)} | قازانج: ${formatNum(yRev - yExp)}`;
+      }
+
+      function renderReports() {
+        const list = document.getElementById('records-list');
+        const chartContainer = document.getElementById('chart-container');
+        list.innerHTML = '';
+        chartContainer.innerHTML = '';
+
+        const dates = Object.keys(records).sort((a, b) => b.localeCompare(a));
+        if (!dates.length) {
+          list.innerHTML = '<div class="empty-state">هێشتا هیچ تۆمارێک پاشەکەوت نەکراوە. داهات و خەرجیی ئەمڕۆ پڕ بکەرەوە و «پاشەکەوتکردنی ئەمڕۆ» دابگرە.</div>';
+          return;
+        }
+
+        if (activeTab === 'daily') {
+          dates.forEach((d) => {
+            const r = records[d];
+            const rev = calcDayRevenue(r);
+            const exp = calcDayExpenses(r);
+            const net = rev - exp;
+            const wraps = calcWrapsData(r).count || ((Number(r.wrapsSmall) || 0) + (Number(r.wrapsLarge) || 0));
+
+            const card = document.createElement('div');
+            card.className = 'record-card';
+            card.innerHTML = `
+              <div class="record-top">
+                <span class="record-date">${d}</span>
+                <span style="font-size:0.75rem;color:var(--text-soft);">${wraps} لەفە ${r.notes ? '• ' + r.notes : ''}</span>
+              </div>
+              <div class="record-stats">
+                <div class="record-stat-box"><span class="lbl">داهاتی ڕۆژەکە</span><span class="val rev">${formatNum(rev)}</span></div>
+                <div class="record-stat-box"><span class="lbl">خەرجی</span><span class="val exp">${formatNum(exp)}</span></div>
+                <div class="record-stat-box"><span class="lbl">قازانج</span><span class="val ${net >= 0 ? 'net-pos' : 'net-neg'}">${formatNum(net)}</span></div>
+              </div>
+              <div class="record-actions">
+                <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:0.78rem;" data-edit-date="${d}">دەستکاری</button>
+                <button type="button" class="btn btn-danger-soft" data-del-date="${d}">سڕینەوە</button>
+              </div>
+            `;
+            list.appendChild(card);
+          });
+
+          list.querySelectorAll('[data-edit-date]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const d = btn.dataset.editDate;
+              loadDayIntoForm(d);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              showToast(`تۆماری ڕۆژی ${d} بارکرا`);
+            });
+          });
+
+          list.querySelectorAll('[data-del-date]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const d = btn.dataset.delDate;
+              delete records[d];
+              saveJSON(RECORDS_KEY, records);
+              if (currentState.date === d) loadDayIntoForm(d);
+              updateKPIs();
+              renderReports();
+              showToast(`تۆماری ڕۆژی ${d} سڕایەوە`);
+            });
+          });
+        } else {
+          const isMonthly = activeTab === 'monthly';
+          const groups = {};
+          dates.forEach((d) => {
+            const key = isMonthly ? d.slice(0, 7) : d.slice(0, 4);
+            if (!groups[key]) groups[key] = { rev: 0, exp: 0, count: 0 };
+            groups[key].rev += calcDayRevenue(records[d]);
+            groups[key].exp += calcDayExpenses(records[d]);
+            groups[key].count += 1;
+          });
+
+          const keys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+          // Pure CSS bar chart for Monthly view
+          if (isMonthly && keys.length) {
+            const maxVal = Math.max(...keys.map((k) => Math.max(groups[k].rev, groups[k].exp)), 1);
+            const chartRows = keys.slice(0, 6).map((k) => {
+              const g = groups[k];
+              const revPct = Math.round((g.rev / maxVal) * 100);
+              const expPct = Math.round((g.exp / maxVal) * 100);
+              return `
+                <div class="chart-row">
+                  <div class="chart-row-label">
+                    <span>${k} (${g.count} ڕۆژ)</span>
+                    <span>داهات: ${formatNum(g.rev)} | خەرجی: ${formatNum(g.exp)}</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill-rev" style="width:${revPct}%"></div></div>
+                  <div class="bar-track"><div class="bar-fill-exp" style="width:${expPct}%"></div></div>
+                </div>
+              `;
+            }).join('');
+
+            chartContainer.innerHTML = `
+              <div class="chart-box">
+                <div class="chart-title">
+                  <span>بەراوردی داهات و خەرجیی مانگانە</span>
+                  <div class="chart-legend">
+                    <span><i class="legend-dot" style="background:var(--emerald)"></i>داهات</span>
+                    <span><i class="legend-dot" style="background:var(--red)"></i>خەرجی</span>
+                  </div>
+                </div>
+                <div class="chart-rows">${chartRows}</div>
+              </div>
+            `;
+          }
+
+          keys.forEach((k) => {
+            const g = groups[k];
+            const net = g.rev - g.exp;
+            const card = document.createElement('div');
+            card.className = 'record-card';
+            card.innerHTML = `
+              <div class="record-top">
+                <span class="record-date">${k}</span>
+                <span style="font-size:0.75rem;color:var(--text-soft);">${g.count} ڕۆژی تۆمارکراو</span>
+              </div>
+              <div class="record-stats">
+                <div class="record-stat-box"><span class="lbl">کۆی داهات</span><span class="val rev">${formatNum(g.rev)}</span></div>
+                <div class="record-stat-box"><span class="lbl">کۆی خەرجی</span><span class="val exp">${formatNum(g.exp)}</span></div>
+                <div class="record-stat-box"><span class="lbl">قازانجی پوخت</span><span class="val ${net >= 0 ? 'net-pos' : 'net-neg'}">${formatNum(net)}</span></div>
+              </div>
+            `;
+            list.appendChild(card);
+          });
+        }
+      }
+
+      // Modal Controls
+      const modal = document.getElementById('add-item-modal');
+      function openModal() {
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.getElementById('new-item-name').focus();
+      }
+      function closeModal() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.getElementById('new-item-name').value = '';
+      }
+
+      // Event Bindings
+      document.getElementById('entry-date').addEventListener('change', (e) => {
+        const d = e.target.value || getTodayISO();
+        loadDayIntoForm(d);
+      });
+
+      ['chicken-small', 'chicken-large', 'meat-small', 'meat-large'].forEach((id) => {
+        const stateKey = id.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+        document.getElementById(id).addEventListener('input', (e) => {
+          currentState[stateKey] = e.target.value;
+          updateWrapsCalc();
+          updateKPIs();
+        });
+      });
+
+      document.getElementById('btn-apply-wraps').addEventListener('click', () => {
+        const { total, count } = calcWrapsData(currentState);
+        currentState.revenue = String(total);
+        document.getElementById('daily-revenue').value = currentState.revenue;
+        updateKPIs();
+        showToast(`داهاتی ${count} لەفە (${formatIQD(total)}) دانرا`);
+      });
+
+      document.getElementById('daily-revenue').addEventListener('input', (e) => {
+        currentState.revenue = e.target.value;
+        updateKPIs();
+      });
+
+      document.getElementById('deduct-rent').addEventListener('change', (e) => {
+        currentState.deductRent = e.target.checked;
+        updateKPIs();
+      });
+
+      document.getElementById('day-notes').addEventListener('input', (e) => {
+        currentState.notes = e.target.value;
+      });
+
+      document.getElementById('btn-save-day').addEventListener('click', () => {
+        const d = currentState.date || getTodayISO();
+        records[d] = JSON.parse(JSON.stringify(currentState));
+        saveJSON(RECORDS_KEY, records);
+        updateKPIs();
+        renderReports();
+        showToast(`تۆماری ڕۆژی ${d} بە سەرکەوتوویی پاشەکەوت کرا`);
+      });
+
+      document.getElementById('btn-open-modal').addEventListener('click', openModal);
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.getElementById('btn-confirm-add-item').addEventListener('click', () => {
+        const name = document.getElementById('new-item-name').value.trim();
+        const unit = document.getElementById('new-item-unit').value;
+        if (!name) {
+          showToast('تکایە ناوی ئایتمەکە بنووسە', 'error');
+          return;
+        }
+        const id = 'custom_' + Date.now();
+        customItems.push({ id, name, unit });
+        saveJSON(CUSTOM_ITEMS_KEY, customItems);
+        currentState.expenses[id] = { price: '', qty: '', unit };
+        closeModal();
+        renderExpenses();
+        showToast(`ئایتمی «${name}» زیاد کرا`);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTab = btn.dataset.tab;
+          renderReports();
+        });
+      });
+
+      // Initialize
+      loadDayIntoForm(getTodayISO());
+      renderReports();
+    })();
+  </script>
+</body>
+</html>
